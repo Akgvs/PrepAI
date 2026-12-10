@@ -1,11 +1,19 @@
 import Interview from '../models/Interview.model.js';
 import { incrementQuota } from '../services/usage.service.js';
-import {
-  generateInterviewQuestions,
-  evaluateInterviewAnswer,
-} from '../services/gemini/geminiMock.service.js';
 import ApiError from '../utils/ApiError.js';
 import ApiResponse from '../utils/ApiResponse.js';
+
+const generateInterviewQuestions = async () => {
+  throw ApiError.serviceUnavailable(
+    'Mock interview AI is temporarily disabled while migrating to Python LangChain.'
+  );
+};
+
+const evaluateInterviewAnswer = async () => {
+  throw ApiError.serviceUnavailable(
+    'Mock interview AI evaluation is temporarily disabled while migrating to Python LangChain.'
+  );
+};
 
 export const createInterview = async (req, res, next) => {
   try {

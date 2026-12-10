@@ -9,7 +9,12 @@
   --color-accent: #38bdf8;
 }
 
-/* Base Styles */
+/* Base Styles & Accessible Defaults */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
 body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -19,14 +24,30 @@ body {
   letter-spacing: -0.01em;
 }
 
-/* Headings: restrained weight, no gradient clips */
+/* Headings: restrained weight, crisp tracking */
 h1, h2, h3, h4, .font-heading {
   font-family: var(--font-sans);
   letter-spacing: -0.025em;
   font-weight: 600;
 }
 
-/* Clean title - solid crisp hierarchy instead of violet-to-pink gradient */
+/* Accessible focus ring on all keyboard interactions */
+:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+}
+
+/* Respect user reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Clean title - solid crisp hierarchy */
 .gradient-title {
   color: #ffffff;
   font-weight: 700;
@@ -59,7 +80,7 @@ h1, h2, h3, h4, .font-heading {
 .glass-modal {
   background-color: #12151e;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 20px 48px -12px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 20px 48px -12px rgba(0, 0, 0, 0.7);
 }
 
 /* Quiet Hairlines */

@@ -31,12 +31,16 @@ const Modal = ({
 
       {/* Modal Dialog */}
       <div
-        className={`relative w-full ${maxWidth} glass-modal rounded-2xl p-6 sm:p-7 shadow-2xl z-10 animate-fadeIn`}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={title ? 'modal-title' : undefined}
+        aria-describedby={description ? 'modal-description' : undefined}
+        className={`relative w-full ${maxWidth} glass-modal rounded-2xl p-6 sm:p-7 shadow-2xl z-10`}
       >
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-5 right-5 p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-white/10 transition-colors"
+          className="absolute top-5 right-5 p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 transition-colors cursor-pointer"
           aria-label="Close modal"
         >
           <X className="h-5 w-5" />
@@ -44,11 +48,11 @@ const Modal = ({
 
         {title && (
           <div className="mb-5 pr-8">
-            <h3 className="text-xl sm:text-2xl font-bold text-white font-heading">
+            <h3 id="modal-title" className="text-xl sm:text-2xl font-semibold text-white font-heading tracking-tight">
               {title}
             </h3>
             {description && (
-              <p className="text-sm text-slate-400 mt-1">{description}</p>
+              <p id="modal-description" className="text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed">{description}</p>
             )}
           </div>
         )}

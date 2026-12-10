@@ -78,7 +78,7 @@ const QuizSessionPage = () => {
 
       setSubmitting(true);
       if (isAutoSubmit) {
-        toast('Time is up. Submitting answers...', { icon: '⏰' });
+        toast('Time is up. Submitting answers...');
       }
 
       try {

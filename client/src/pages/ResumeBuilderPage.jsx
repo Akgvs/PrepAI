@@ -1,36 +1,48 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Save, Download, FileText, Loader2 } from 'lucide-react';
+import {
+  ArrowLeft,
+  AlertTriangle,
+  Download,
+  Edit,
+  Loader2,
+  Monitor,
+  Save,
+} from 'lucide-react';
 import toast from 'react-hot-toast';
 import html2pdf from 'html2pdf.js';
 import MDEditor from '@uiw/react-md-editor';
 
 import resumeService from '../services/resume.service.js';
 import Button from '../components/common/Button.jsx';
-import ResumeForm from '../components/resume/ResumeForm.jsx';
+import EntryForm from '../components/resume/EntryForm.jsx';
 import ATSScoreCard from '../components/resume/ATSScoreCard.jsx';
 import { generateResumeMarkdown } from '../utils/resumeMarkdown.js';
 
 const ResumeBuilderPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const previewRef = useRef(null);
 
   const [resume, setResume] = useState(null);
+  const [skillsText, setSkillsText] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [scoring, setScoring] = useState(false);
-  const [activeTab, setActiveTab] = useState('editor'); // 'editor' | 'preview'
-  const [markdownContent, setMarkdownContent] = useState('');
-  const [resumeMode, setResumeMode] = useState('preview'); // 'edit' | 'preview' for the md editor
+  const [isGenerating, setIsGenerating] = useState(false);
+
+  const [activeTab, setActiveTab] = useState('edit'); // 'edit' | 'preview'
+  const [resumeMode, setResumeMode] = useState('preview'); // 'preview' | 'edit'
+  const [previewContent, setPreviewContent] = useState('');
 
   useEffect(() => {
     const fetchResume = async () => {
       try {
         setLoading(true);
         const res = await resumeService.getById(id);
-        setResume(res.data);
-        setMarkdownContent(generateResumeMarkdown(res.data));
+        const data = res.data;
+        setResume(data);
+        setSkillsText((data.skills || []).join(', '));
+        setPreviewContent(data.content || generateResumeMarkdown(data));
       } catch (err) {
         toast.error('Failed to load resume');
         navigate('/dashboard/resumes');
@@ -41,17 +53,36 @@ const ResumeBuilderPage = () => {
     fetchResume();
   }, [id, navigate]);
 
-  const handleResumeChange = (newData) => {
-    setResume(newData);
-    setMarkdownContent(generateResumeMarkdown(newData));
+  // Sync previewContent live whenever form data changes while on Form tab
+  useEffect(() => {
+    if (resume && activeTab === 'edit') {
+      setPreviewContent(generateResumeMarkdown(resume));
+    }
+  }, [resume, activeTab]);
+
+  const updatePersonalInfo = (field, value) => {
+    setResume((prev) => ({
+      ...prev,
+      personalInfo: { ...(prev.personalInfo || {}), [field]: value },
+    }));
+  };
+
+  const handleSkillsChange = (value) => {
+    setSkillsText(value);
+    const parsed = value
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    setResume((prev) => ({ ...prev, skills: parsed }));
   };
 
   const handleSave = async (showToast = true) => {
     try {
       setSaving(true);
-      const res = await resumeService.update(id, resume);
+      const payload = { ...resume, content: previewContent };
+      const res = await resumeService.update(id, payload);
       setResume(res.data);
-      if (showToast) toast.success('Resume saved successfully');
+      if (showToast) toast.success('Resume saved successfully!');
     } catch (err) {
       toast.error(err.message || 'Failed to save resume');
     } finally {
@@ -62,7 +93,7 @@ const ResumeBuilderPage = () => {
   const handleScoreATS = async () => {
     try {
       setScoring(true);
-      await handleSave(false); // Auto-save before scoring
+      await handleSave(false);
       const res = await resumeService.scoreATS(id);
       setResume((prev) => ({
         ...prev,
@@ -70,7 +101,6 @@ const ResumeBuilderPage = () => {
         status: 'scored',
       }));
       toast.success('ATS analysis complete!');
-      setActiveTab('editor'); // Ensure we are on editor tab to see the score
     } catch (err) {
       toast.error(err.message || 'Failed to score resume');
     } finally {
@@ -78,165 +108,277 @@ const ResumeBuilderPage = () => {
     }
   };
 
-  const handleRewriteBullet = async () => {
-    // Deprecated for the simplified version
-  };
-
-  const downloadPDF = () => {
-    toast.success('Generating PDF...');
-    
+  const generatePDF = async () => {
     const element = document.getElementById('resume-pdf');
     if (!element) return;
 
-    const opt = {
-      margin: 10,
-      filename: `${resume.title.replace(/\s+/g, '_')}_Resume.pdf`,
-      image: { type: 'jpeg', quality: 0.98 },
-      html2canvas: { scale: 2, useCORS: true },
-      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-    };
-
-    html2pdf().set(opt).from(element).save();
+    try {
+      setIsGenerating(true);
+      const opt = {
+        margin: [15, 15],
+        filename: `${(resume.title || 'resume').replace(/\s+/g, '_')}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+      };
+      await html2pdf().set(opt).from(element).save();
+    } catch (err) {
+      toast.error('Failed to generate PDF');
+    } finally {
+      setIsGenerating(false);
+    }
   };
 
   if (loading || !resume) {
     return (
-      <div className="flex items-center justify-center h-[60vh]">
-        <Loader2 className="h-8 w-8 text-indigo-500 animate-spin" />
+      <div className="flex items-center justify-center h-[60vh] text-slate-400">
+        <Loader2 className="h-7 w-7 text-sky-400 animate-spin mr-2" />
+        <span className="text-xs font-mono">Loading resume builder...</span>
       </div>
     );
   }
 
   return (
-    <div className="h-full flex flex-col -m-6 sm:-m-8">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 sm:p-6 bg-slate-900/80 border-b border-white/10 shrink-0">
-        <div className="flex items-center gap-4">
+    <div className="space-y-6 pb-12">
+      {/* Top Bar */}
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pb-4 border-b border-white/8">
+        <div className="flex items-center gap-3">
           <button
+            type="button"
             onClick={() => navigate('/dashboard/resumes')}
-            className="p-2 text-slate-400 hover:text-white hover:bg-white/10 rounded-xl transition-colors"
+            className="p-1.5 text-slate-400 hover:text-white hover:bg-white/5 rounded-md transition-colors cursor-pointer"
+            aria-label="Back to resumes"
           >
-            <ArrowLeft className="h-5 w-5" />
+            <ArrowLeft className="h-4 w-4" />
           </button>
           <div>
-            <h1 className="text-xl font-bold font-heading text-white line-clamp-1">
-              {resume.title}
+            <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+              Resume Builder
             </h1>
-            <p className="text-xs text-slate-400">
-              {resume.status === 'scored' ? 'Scored' : 'Draft'} • Updated{' '}
-              {new Date(resume.updatedAt).toLocaleDateString()}
+            <p className="text-xs font-mono text-slate-400 mt-0.5">
+              {resume.title || 'Untitled Resume'}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-3 w-full sm:w-auto">
-          {/* Mobile Tabs */}
-          <div className="flex sm:hidden bg-slate-800 p-1 rounded-lg mr-auto">
-            <button
-              onClick={() => setActiveTab('editor')}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors ${
-                activeTab === 'editor' ? 'bg-slate-700 text-white' : 'text-slate-400'
-              }`}
-            >
-              Edit
-            </button>
-            <button
-              onClick={() => setActiveTab('preview')}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors ${
-                activeTab === 'preview' ? 'bg-slate-700 text-white' : 'text-slate-400'
-              }`}
-            >
-              Preview
-            </button>
-          </div>
-
-          <Button
-            onClick={handleSave}
-            loading={saving}
-            variant="secondary"
-            size="sm"
-            icon={Save}
-          >
-            Save
+        <div className="flex items-center gap-2.5">
+          <Button variant="secondary" icon={Save} loading={saving} onClick={() => handleSave(true)}>
+            {saving ? 'Saving...' : 'Save'}
           </Button>
           <Button
-            onClick={downloadPDF}
             variant="primary"
-            size="sm"
             icon={Download}
+            loading={isGenerating}
+            onClick={generatePDF}
           >
-            Export PDF
+            {isGenerating ? 'Generating PDF...' : 'Download PDF'}
           </Button>
         </div>
       </div>
 
-      {/* Main Content Area */}
-      <div className="flex-1 overflow-hidden flex flex-col sm:flex-row">
-        {/* Left Side: Editor & ATS Score */}
-        <div
-          className={`flex-1 sm:w-1/2 lg:w-5/12 xl:w-1/3 flex flex-col h-full bg-[#0b0f19] border-r border-white/5 overflow-y-auto ${
-            activeTab === 'preview' ? 'hidden sm:flex' : 'flex'
+      {/* Form / Markdown Tabs */}
+      <div className="flex items-center gap-1.5 p-1 rounded-lg bg-[#12151e] border border-white/8 w-fit">
+        <button
+          type="button"
+          onClick={() => setActiveTab('edit')}
+          className={`px-4 py-1.5 text-xs font-mono rounded-md transition-colors cursor-pointer ${
+            activeTab === 'edit'
+              ? 'bg-white text-slate-950 font-semibold'
+              : 'text-slate-400 hover:text-white'
           }`}
         >
-          <div className="p-4 sm:p-6 space-y-6">
-            <ATSScoreCard
-              atsScore={resume.atsScore}
-              onScore={handleScoreATS}
-              loading={scoring}
-            />
+          Form
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('preview')}
+          className={`px-4 py-1.5 text-xs font-mono rounded-md transition-colors cursor-pointer ${
+            activeTab === 'preview'
+              ? 'bg-white text-slate-950 font-semibold'
+              : 'text-slate-400 hover:text-white'
+          }`}
+        >
+          Markdown
+        </button>
+      </div>
 
-            <div className="flex items-center gap-2 mb-2">
-              <FileText className="h-5 w-5 text-emerald-400" />
-              <h2 className="text-lg font-bold text-white font-heading">
-                Resume Content
-              </h2>
+      {activeTab === 'edit' ? (
+        <div className="space-y-8">
+          {/* ATS Score Card */}
+          <ATSScoreCard
+            atsScore={resume.atsScore}
+            onScore={handleScoreATS}
+            loading={scoring}
+          />
+
+          {/* Contact Information */}
+          <div className="space-y-3">
+            <h3 className="text-base font-semibold text-white">Contact Information</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-5 rounded-xl bg-[#12151e] border border-white/8">
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-slate-300">Full Name</label>
+                <input
+                  type="text"
+                  value={resume.personalInfo?.fullName || ''}
+                  onChange={(e) => updatePersonalInfo('fullName', e.target.value)}
+                  placeholder="Aditya Kumar Gupta"
+                  className="w-full bg-[#0c0e14] border border-white/10 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-sky-400 outline-none"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-slate-300">Email</label>
+                <input
+                  type="email"
+                  value={resume.personalInfo?.email || ''}
+                  onChange={(e) => updatePersonalInfo('email', e.target.value)}
+                  placeholder="your@email.com"
+                  className="w-full bg-[#0c0e14] border border-white/10 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-sky-400 outline-none"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-slate-300">Mobile Number</label>
+                <input
+                  type="tel"
+                  value={resume.personalInfo?.phone || ''}
+                  onChange={(e) => updatePersonalInfo('phone', e.target.value)}
+                  placeholder="+1 234 567 8900"
+                  className="w-full bg-[#0c0e14] border border-white/10 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-sky-400 outline-none"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-slate-300">Location</label>
+                <input
+                  type="text"
+                  value={resume.personalInfo?.location || ''}
+                  onChange={(e) => updatePersonalInfo('location', e.target.value)}
+                  placeholder="Bengaluru, India"
+                  className="w-full bg-[#0c0e14] border border-white/10 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-sky-400 outline-none"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-slate-300">LinkedIn URL</label>
+                <input
+                  type="url"
+                  value={resume.personalInfo?.linkedin || ''}
+                  onChange={(e) => updatePersonalInfo('linkedin', e.target.value)}
+                  placeholder="https://linkedin.com/in/your-profile"
+                  className="w-full bg-[#0c0e14] border border-white/10 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-sky-400 outline-none"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-slate-300">GitHub / Portfolio URL</label>
+                <input
+                  type="url"
+                  value={resume.personalInfo?.github || ''}
+                  onChange={(e) => updatePersonalInfo('github', e.target.value)}
+                  placeholder="https://github.com/your-handle"
+                  className="w-full bg-[#0c0e14] border border-white/10 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-sky-400 outline-none"
+                />
+              </div>
             </div>
-            
-            <ResumeForm
-              data={resume}
-              onChange={handleResumeChange}
-              onRewriteBullet={handleRewriteBullet}
-              rewriting={null}
+          </div>
+
+          {/* Professional Summary */}
+          <div className="space-y-3">
+            <h3 className="text-base font-semibold text-white">Professional Summary</h3>
+            <textarea
+              value={resume.summary || ''}
+              onChange={(e) => setResume((prev) => ({ ...prev, summary: e.target.value }))}
+              rows={4}
+              placeholder="Write a compelling professional summary..."
+              className="w-full bg-[#12151e] border border-white/10 rounded-xl px-4 py-3 text-xs text-white placeholder-slate-500 focus:border-sky-400 outline-none resize-none leading-relaxed"
+            />
+          </div>
+
+          {/* Skills */}
+          <div className="space-y-3">
+            <h3 className="text-base font-semibold text-white">Skills</h3>
+            <textarea
+              value={skillsText}
+              onChange={(e) => handleSkillsChange(e.target.value)}
+              rows={3}
+              placeholder="List your key skills separated by commas (e.g. React, Node.js, MongoDB, Docker)..."
+              className="w-full bg-[#12151e] border border-white/10 rounded-xl px-4 py-3 text-xs text-white placeholder-slate-500 focus:border-sky-400 outline-none resize-none leading-relaxed"
+            />
+          </div>
+
+          {/* Work Experience */}
+          <div className="space-y-3">
+            <h3 className="text-base font-semibold text-white">Work Experience</h3>
+            <EntryForm
+              type="Experience"
+              entries={resume.experience || []}
+              onChange={(experience) => setResume((prev) => ({ ...prev, experience }))}
+            />
+          </div>
+
+          {/* Education */}
+          <div className="space-y-3">
+            <h3 className="text-base font-semibold text-white">Education</h3>
+            <EntryForm
+              type="Education"
+              entries={resume.education || []}
+              onChange={(education) => setResume((prev) => ({ ...prev, education }))}
+            />
+          </div>
+
+          {/* Projects */}
+          <div className="space-y-3">
+            <h3 className="text-base font-semibold text-white">Projects</h3>
+            <EntryForm
+              type="Project"
+              entries={resume.projects || []}
+              onChange={(projects) => setResume((prev) => ({ ...prev, projects }))}
             />
           </div>
         </div>
+      ) : (
+        <div data-color-mode="light" className="space-y-3">
+          <Button
+            variant="secondary"
+            size="sm"
+            icon={resumeMode === 'preview' ? Edit : Monitor}
+            onClick={() => setResumeMode(resumeMode === 'preview' ? 'edit' : 'preview')}
+          >
+            {resumeMode === 'preview' ? 'Edit Resume' : 'Show Preview'}
+          </Button>
 
-        {/* Right Side: Live Preview */}
-        <div
-          data-color-mode="light"
-          className={`flex-1 sm:w-1/2 lg:w-7/12 xl:w-2/3 h-full bg-slate-950 overflow-y-auto p-4 flex flex-col ${
-            activeTab === 'editor' ? 'hidden sm:flex' : 'flex'
-          }`}
-        >
-          <div className="flex justify-between items-center mb-4 text-white">
-            <h2 className="font-bold text-lg">Markdown Preview</h2>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => setResumeMode(resumeMode === 'preview' ? 'edit' : 'preview')}
-            >
-              {resumeMode === 'preview' ? 'Edit Markdown' : 'Show Preview'}
-            </Button>
-          </div>
+          {resumeMode !== 'preview' && (
+            <div className="flex p-3 gap-2 items-center border border-amber-500/40 bg-amber-500/10 text-amber-300 rounded-lg">
+              <AlertTriangle className="h-4 w-4 shrink-0" />
+              <span className="text-xs">
+                You will lose edited markdown if you update the form data.
+              </span>
+            </div>
+          )}
 
-          <div className="flex-1 bg-white rounded-lg overflow-hidden border-2 border-slate-700">
+          <div className="rounded-xl overflow-hidden border border-white/10 bg-white">
             <MDEditor
-              value={markdownContent}
-              onChange={setMarkdownContent}
-              height="100%"
+              value={previewContent}
+              onChange={(val) => setPreviewContent(val || '')}
+              height={750}
               preview={resumeMode}
             />
           </div>
+        </div>
+      )}
 
-          {/* Hidden PDF Container */}
-          <div className="hidden">
-            <div id="resume-pdf" className="p-8 bg-white text-black" style={{ minHeight: '297mm', fontFamily: 'Inter, sans-serif' }}>
-              <MDEditor.Markdown
-                source={markdownContent}
-                style={{ background: 'white', color: 'black' }}
-              />
-            </div>
-          </div>
+      {/* Hidden PDF Container */}
+      <div className="hidden">
+        <div
+          id="resume-pdf"
+          className="p-8 bg-white text-black"
+          style={{ fontFamily: 'Inter, sans-serif' }}
+        >
+          <MDEditor.Markdown
+            source={previewContent}
+            style={{ background: 'white', color: 'black' }}
+          />
         </div>
       </div>
     </div>

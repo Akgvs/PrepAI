@@ -1,9 +1,33 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Plus, Trash2, ChevronDown, ChevronUp } from 'lucide-react';
 import Button from '../common/Button.jsx';
 
+const Input = ({ label, value, onChange, placeholder, type = 'text', required = false }) => (
+  <div className="flex flex-col gap-1.5 mb-4 w-full">
+    <label className="text-[11px] font-mono text-slate-400 uppercase tracking-wider">
+      {label} {required && <span className="text-rose-400">*</span>}
+    </label>
+    <input
+      type={type}
+      value={value || ''}
+      onChange={(e) => onChange(e.target.value)}
+      placeholder={placeholder}
+      className="w-full bg-[#0c0e14] border border-white/10 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-600 focus:border-sky-400 focus:ring-1 focus:ring-sky-400 outline-none transition-colors"
+    />
+  </div>
+);
+
 const ResumeForm = ({ data, onChange }) => {
   const [activeSection, setActiveSection] = useState('personalInfo');
+  const [skillsText, setSkillsText] = useState((data.skills || []).join(', '));
+
+  useEffect(() => {
+    const incoming = data.skills || [];
+    const parsedLocal = skillsText.split(',').map((s) => s.trim()).filter(Boolean);
+    if (incoming.join('|') !== parsedLocal.join('|')) {
+      setSkillsText(incoming.join(', '));
+    }
+  }, [data.skills]);
 
   const updateField = (section, field, value) => {
     onChange({
@@ -20,6 +44,7 @@ const ResumeForm = ({ data, onChange }) => {
   };
 
   const updateSkills = (value) => {
+    setSkillsText(value);
     const skillsArray = value.split(',').map((s) => s.trim()).filter(Boolean);
     onChange({ ...data, skills: skillsArray });
   };
@@ -61,35 +86,20 @@ const ResumeForm = ({ data, onChange }) => {
 
   const renderSectionHeader = (id, title) => (
     <div
-      className="flex items-center justify-between p-4 cursor-pointer bg-slate-800/50 hover:bg-slate-800/80 transition-colors border-b border-slate-700/50"
+      className="flex items-center justify-between p-4 cursor-pointer bg-[#161a24] hover:bg-[#1c2130] transition-colors border-b border-white/8"
       onClick={() => setActiveSection(activeSection === id ? '' : id)}
     >
-      <h3 className="text-sm font-bold text-white uppercase tracking-wider">{title}</h3>
+      <h3 className="text-xs font-semibold text-white uppercase tracking-wider font-mono">{title}</h3>
       {activeSection === id ? (
-        <ChevronUp className="h-5 w-5 text-slate-400" />
+        <ChevronUp className="h-4 w-4 text-slate-400" />
       ) : (
-        <ChevronDown className="h-5 w-5 text-slate-400" />
+        <ChevronDown className="h-4 w-4 text-slate-400" />
       )}
     </div>
   );
 
-  const Input = ({ label, value, onChange, placeholder, type = 'text', required = false }) => (
-    <div className="flex flex-col gap-1.5 mb-4 w-full">
-      <label className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-        {label} {required && <span className="text-rose-400">*</span>}
-      </label>
-      <input
-        type={type}
-        value={value || ''}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        className="w-full bg-slate-900/50 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none transition-all"
-      />
-    </div>
-  );
-
   return (
-    <div className="glass-panel rounded-2xl overflow-hidden divide-y divide-slate-700/50">
+    <div className="rounded-xl bg-[#12151e] border border-white/8 overflow-hidden divide-y divide-white/8">
       {/* Personal Info */}
       <div>
         {renderSectionHeader('personalInfo', 'Personal Information')}
@@ -137,15 +147,15 @@ const ResumeForm = ({ data, onChange }) => {
         {renderSectionHeader('summary', 'Professional Summary')}
         {activeSection === 'summary' && (
           <div className="p-5">
-            <label className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-1.5">
+            <label className="text-[11px] font-mono text-slate-400 uppercase tracking-wider block mb-1.5">
               Summary
             </label>
             <textarea
               value={data.summary || ''}
               onChange={(e) => updateSummary(e.target.value)}
               rows={4}
-              placeholder="A brief summary of your professional background and goals..."
-              className="w-full bg-slate-900/50 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:border-indigo-500 outline-none transition-all resize-none"
+              placeholder="A brief summary of your professional background and engineering competencies..."
+              className="w-full bg-[#0c0e14] border border-white/10 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-600 focus:border-sky-400 focus:ring-1 focus:ring-sky-400 outline-none transition-colors resize-none leading-relaxed"
             />
           </div>
         )}
@@ -155,14 +165,15 @@ const ResumeForm = ({ data, onChange }) => {
       <div>
         {renderSectionHeader('experience', 'Experience')}
         {activeSection === 'experience' && (
-          <div className="p-5 space-y-6">
+          <div className="p-5 space-y-5">
             {(data.experience || []).map((exp, idx) => (
-              <div key={idx} className="bg-slate-900/30 p-4 rounded-xl border border-slate-700/50 relative">
+              <div key={idx} className="bg-[#0c0e14] p-4 rounded-xl border border-white/8 relative">
                 <button
                   onClick={() => removeArrayItem('experience', idx)}
-                  className="absolute top-4 right-4 p-1.5 text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition-colors"
+                  className="absolute top-4 right-4 p-1.5 text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition-colors cursor-pointer"
+                  title="Remove experience"
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Trash2 className="h-3.5 w-3.5" />
                 </button>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 pr-8">
                   <Input
@@ -180,7 +191,7 @@ const ResumeForm = ({ data, onChange }) => {
                   <div className="grid grid-cols-2 gap-2">
                     <Input
                       label="Start Date"
-                      placeholder="e.g. Jan 2020"
+                      placeholder="e.g. Jan 2022"
                       value={exp.startDate}
                       onChange={(val) => updateArrayField('experience', idx, 'startDate', val)}
                     />
@@ -191,13 +202,13 @@ const ResumeForm = ({ data, onChange }) => {
                       onChange={(val) => updateArrayField('experience', idx, 'endDate', val)}
                     />
                   </div>
-                  <div className="flex items-center mt-6">
-                    <label className="flex items-center gap-2 text-sm text-slate-300 cursor-pointer">
+                  <div className="flex items-center mt-5">
+                    <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
                       <input
                         type="checkbox"
                         checked={exp.current || false}
                         onChange={(e) => updateArrayField('experience', idx, 'current', e.target.checked)}
-                        className="rounded border-slate-700 bg-slate-900 text-indigo-500 focus:ring-indigo-500"
+                        className="rounded border-white/20 bg-[#12151e] text-sky-400 focus:ring-sky-400"
                       />
                       I currently work here
                     </label>
@@ -206,31 +217,29 @@ const ResumeForm = ({ data, onChange }) => {
 
                 {/* Bullets */}
                 <div className="mt-4">
-                  <label className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-2">
-                    Bullet Points
+                  <label className="text-[11px] font-mono text-slate-400 uppercase tracking-wider block mb-2">
+                    STAR Bullet Points
                   </label>
-                  <div className="space-y-3">
+                  <div className="space-y-2.5">
                     {(exp.bullets || []).map((bullet, bIdx) => {
                       return (
-                        <div key={bIdx} className="space-y-2">
+                        <div key={bIdx} className="space-y-1.5">
                           <div className="flex gap-2 items-start">
-                            <span className="text-slate-500 mt-2">•</span>
+                            <span className="text-slate-500 font-mono mt-1.5">•</span>
                             <textarea
                               value={bullet.text || (typeof bullet === 'string' ? bullet : '')}
                               onChange={(e) => updateBullet(idx, bIdx, e.target.value)}
                               rows={2}
-                              className="flex-1 bg-slate-900/50 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:border-indigo-500 outline-none transition-all resize-none"
-                              placeholder="Describe your achievement..."
+                              className="flex-1 bg-[#12151e] border border-white/10 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-600 focus:border-sky-400 outline-none transition-colors resize-none leading-relaxed"
+                              placeholder="Action verb + technical task + quantified impact..."
                             />
-                            <div className="flex flex-col gap-1">
-                              <button
-                                onClick={() => removeBullet(idx, bIdx)}
-                                className="p-2 text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition-colors"
-                                title="Remove bullet"
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </button>
-                            </div>
+                            <button
+                              onClick={() => removeBullet(idx, bIdx)}
+                              className="p-1.5 text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 rounded-md transition-colors cursor-pointer"
+                              title="Remove bullet"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
                           </div>
                         </div>
                       );
@@ -267,12 +276,12 @@ const ResumeForm = ({ data, onChange }) => {
         {activeSection === 'education' && (
           <div className="p-5 space-y-4">
             {(data.education || []).map((edu, idx) => (
-              <div key={idx} className="bg-slate-900/30 p-4 rounded-xl border border-slate-700/50 relative">
+              <div key={idx} className="bg-[#0c0e14] p-4 rounded-xl border border-white/8 relative">
                 <button
                   onClick={() => removeArrayItem('education', idx)}
-                  className="absolute top-4 right-4 p-1.5 text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition-colors"
+                  className="absolute top-4 right-4 p-1.5 text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition-colors cursor-pointer"
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Trash2 className="h-3.5 w-3.5" />
                 </button>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 pr-8">
                   <Input
@@ -284,7 +293,7 @@ const ResumeForm = ({ data, onChange }) => {
                   <div className="grid grid-cols-2 gap-2">
                     <Input
                       label="Degree"
-                      placeholder="e.g. BS"
+                      placeholder="e.g. B.Tech"
                       value={edu.degree}
                       onChange={(val) => updateArrayField('education', idx, 'degree', val)}
                     />
@@ -333,15 +342,15 @@ const ResumeForm = ({ data, onChange }) => {
         {renderSectionHeader('skills', 'Skills')}
         {activeSection === 'skills' && (
           <div className="p-5">
-            <label className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-1.5">
-              Technical & Professional Skills (Comma Separated)
+            <label className="text-[11px] font-mono text-slate-400 uppercase tracking-wider block mb-1.5">
+              Technical & Architecture Skills (Comma Separated)
             </label>
             <textarea
-              value={(data.skills || []).join(', ')}
+              value={skillsText}
               onChange={(e) => updateSkills(e.target.value)}
               rows={3}
-              placeholder="React, Node.js, TypeScript, Project Management..."
-              className="w-full bg-slate-900/50 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:border-indigo-500 outline-none transition-all resize-none"
+              placeholder="TypeScript, React, PostgreSQL, Docker, AWS, Redis..."
+              className="w-full bg-[#0c0e14] border border-white/10 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-600 focus:border-sky-400 outline-none transition-colors resize-none leading-relaxed"
             />
           </div>
         )}
@@ -353,12 +362,12 @@ const ResumeForm = ({ data, onChange }) => {
         {activeSection === 'projects' && (
           <div className="p-5 space-y-4">
             {(data.projects || []).map((proj, idx) => (
-              <div key={idx} className="bg-slate-900/30 p-4 rounded-xl border border-slate-700/50 relative">
+              <div key={idx} className="bg-[#0c0e14] p-4 rounded-xl border border-white/8 relative">
                 <button
                   onClick={() => removeArrayItem('projects', idx)}
-                  className="absolute top-4 right-4 p-1.5 text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition-colors"
+                  className="absolute top-4 right-4 p-1.5 text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition-colors cursor-pointer"
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Trash2 className="h-3.5 w-3.5" />
                 </button>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 pr-8 mb-2">
                   <Input
@@ -369,7 +378,7 @@ const ResumeForm = ({ data, onChange }) => {
                   />
                   <Input
                     label="Tech Stack"
-                    placeholder="e.g. MERN, Tailwind"
+                    placeholder="e.g. Next.js, Go, Kafka"
                     value={proj.techStack}
                     onChange={(val) => updateArrayField('projects', idx, 'techStack', val)}
                   />
@@ -380,14 +389,14 @@ const ResumeForm = ({ data, onChange }) => {
                     value={proj.link}
                     onChange={(val) => updateArrayField('projects', idx, 'link', val)}
                   />
-                  <label className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-1.5 mt-2">
-                    Description
+                  <label className="text-[11px] font-mono text-slate-400 uppercase tracking-wider block mb-1.5 mt-2">
+                    Description & Highlights
                   </label>
                   <textarea
                     value={proj.description || ''}
                     onChange={(e) => updateArrayField('projects', idx, 'description', e.target.value)}
                     rows={2}
-                    className="w-full bg-slate-900/50 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:border-indigo-500 outline-none transition-all resize-none"
+                    className="w-full bg-[#12151e] border border-white/10 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-600 focus:border-sky-400 outline-none transition-colors resize-none leading-relaxed"
                   />
                 </div>
               </div>

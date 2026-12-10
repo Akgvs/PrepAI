@@ -59,16 +59,18 @@ const DashboardPage = () => {
   return (
     <div className="space-y-8">
       {/* Header Banner */}
-      <div className="glass-panel rounded-xl p-6 sm:p-8 border border-white/8">
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div className="max-w-2xl space-y-1.5">
-            <div className="flex items-center gap-2">
-              <span className="text-[11px] font-mono text-slate-400 uppercase tracking-wider">
-                Telemetry & Readiness
+      <div className="glass-panel rounded-2xl p-6 sm:p-8 border border-white/10 relative overflow-hidden shadow-xl">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-[radial-gradient(ellipse_at_top_right,rgba(56,189,248,0.12),transparent_70%)] pointer-events-none" />
+
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative z-10">
+          <div className="max-w-2xl space-y-2">
+            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#162030] border border-sky-500/20">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+              <span className="text-[11px] font-mono text-sky-300 uppercase tracking-wider font-medium">
+                Live Assessment Telemetry
               </span>
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
             </div>
-            <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-white">
+            <h1 className="text-xl sm:text-3xl font-bold tracking-tight text-white">
               Engineering Assessment Dashboard
             </h1>
             <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
@@ -91,10 +93,64 @@ const DashboardPage = () => {
               variant="primary"
               size="md"
               icon={Video}
-              className="w-full sm:w-auto"
+              className="w-full sm:w-auto shadow-lg shadow-sky-500/10"
             >
               Start mock interview
             </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* Quick Launch Action Tiles */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div
+          onClick={() => navigate('/dashboard/mocks')}
+          className="glass-panel-interactive rounded-xl p-5 border-t-2 border-t-sky-500/50 cursor-pointer flex items-start gap-4 hover:-translate-y-0.5 transition-all"
+        >
+          <div className="w-10 h-10 rounded-lg bg-sky-500/10 border border-sky-500/20 text-sky-400 flex items-center justify-center shrink-0">
+            <Video className="h-5 w-5" />
+          </div>
+          <div>
+            <h2 className="text-sm font-semibold text-white mb-1">
+              Voice Mock Interview
+            </h2>
+            <p className="text-xs text-slate-400 leading-relaxed">
+              Real-time speech recognition, audio playback & STAR scoring.
+            </p>
+          </div>
+        </div>
+
+        <div
+          onClick={() => navigate('/dashboard/quizzes')}
+          className="glass-panel-interactive rounded-xl p-5 border-t-2 border-t-emerald-500/50 cursor-pointer flex items-start gap-4 hover:-translate-y-0.5 transition-all"
+        >
+          <div className="w-10 h-10 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+            <BookOpen className="h-5 w-5" />
+          </div>
+          <div>
+            <h2 className="text-sm font-semibold text-white mb-1">
+              Diagnostic Quizzes
+            </h2>
+            <p className="text-xs text-slate-400 leading-relaxed">
+              Timed adaptive technical multiple choice with concept reviews.
+            </p>
+          </div>
+        </div>
+
+        <div
+          onClick={() => navigate('/dashboard/resumes')}
+          className="glass-panel-interactive rounded-xl p-5 border-t-2 border-t-amber-500/50 cursor-pointer flex items-start gap-4 hover:-translate-y-0.5 transition-all"
+        >
+          <div className="w-10 h-10 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
+            <FileText className="h-5 w-5" />
+          </div>
+          <div>
+            <h2 className="text-sm font-semibold text-white mb-1">
+              ATS Resume Audit
+            </h2>
+            <p className="text-xs text-slate-400 leading-relaxed">
+              Automated score card, STAR bullet optimization & PDF export.
+            </p>
           </div>
         </div>
       </div>

@@ -52,6 +52,13 @@ class ResumeService {
       bulletIndex,
     });
   }
+
+  /**
+   * Improve an experience/education/project description with AI
+   */
+  improveDescription(current, type) {
+    return api.post('/resumes/improve-description', { current, type });
+  }
 }
 
 export default new ResumeService();

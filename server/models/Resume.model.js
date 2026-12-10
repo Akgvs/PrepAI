@@ -15,6 +15,7 @@ const experienceSchema = new mongoose.Schema(
     startDate: { type: String, default: '' },
     endDate: { type: String, default: '' },
     current: { type: Boolean, default: false },
+    description: { type: String, default: '' },
     bullets: [bulletSchema],
   },
   { _id: true }
@@ -27,6 +28,8 @@ const educationSchema = new mongoose.Schema(
     field: { type: String, default: '' },
     startDate: { type: String, default: '' },
     endDate: { type: String, default: '' },
+    current: { type: Boolean, default: false },
+    description: { type: String, default: '' },
     gpa: { type: String, default: '' },
   },
   { _id: true }
@@ -101,6 +104,7 @@ const resumeSchema = new mongoose.Schema(
     certifications: [certificationSchema],
 
     atsScore: { type: atsScoreSchema, default: () => ({}) },
+    content: { type: String, default: '' },
 
     status: {
       type: String,

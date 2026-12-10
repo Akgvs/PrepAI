@@ -11,6 +11,7 @@ import {
   Trash2,
   ArrowRight,
   Terminal,
+  Search,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import quizService from '../services/quiz.service.js';
@@ -29,6 +30,7 @@ const QuizListPage = () => {
   const [submitting, setSubmitting] = useState(false);
   const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
   const [filter, setFilter] = useState('all'); // 'all' | 'completed' | 'in-progress'
+  const [searchTerm, setSearchTerm] = useState('');
 
   const { refreshUsage, getQuotaFor } = useUsageQuota();
   const quota = getQuotaFor('quizzesGenerated');
@@ -96,8 +98,15 @@ const QuizListPage = () => {
   };
 
   const filteredQuizzes = quizzes.filter((q) => {
-    if (filter === 'completed') return q.status === 'completed';
-    if (filter === 'in-progress') return q.status !== 'completed';
+    if (filter === 'completed' && q.status !== 'completed') return false;
+    if (filter === 'in-progress' && q.status === 'completed') return false;
+    if (searchTerm.trim()) {
+      const query = searchTerm.toLowerCase();
+      const matchTitle = q.title?.toLowerCase().includes(query);
+      const matchTopic = q.topic?.toLowerCase().includes(query);
+      const matchStack = q.techStack?.toLowerCase().includes(query);
+      return matchTitle || matchTopic || matchStack;
+    }
     return true;
   });
 
@@ -206,38 +215,51 @@ const QuizListPage = () => {
         </div>
       </div>
 
-      {/* Filter Tabs */}
-      <div className="flex items-center gap-1.5 p-1 rounded-lg bg-[#12151e] border border-white/8 w-fit">
-        <button
-          onClick={() => setFilter('all')}
-          className={`px-3 py-1.5 text-xs font-mono rounded-md transition-colors cursor-pointer ${
-            filter === 'all'
-              ? 'bg-white text-slate-950 font-semibold shadow-sm'
-              : 'text-slate-400 hover:text-white'
-          }`}
-        >
-          All ({quizzes.length})
-        </button>
-        <button
-          onClick={() => setFilter('completed')}
-          className={`px-3 py-1.5 text-xs font-mono rounded-md transition-colors cursor-pointer ${
-            filter === 'completed'
-              ? 'bg-white text-slate-950 font-semibold shadow-sm'
-              : 'text-slate-400 hover:text-white'
-          }`}
-        >
-          Completed ({completedList.length})
-        </button>
-        <button
-          onClick={() => setFilter('in-progress')}
-          className={`px-3 py-1.5 text-xs font-mono rounded-md transition-colors cursor-pointer ${
-            filter === 'in-progress'
-              ? 'bg-white text-slate-950 font-semibold shadow-sm'
-              : 'text-slate-400 hover:text-white'
-          }`}
-        >
-          In Progress ({quizzes.length - completedList.length})
-        </button>
+      {/* Filter Tabs & Search Bar */}
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-1.5 p-1 rounded-lg bg-[#12151e] border border-white/8 w-fit">
+          <button
+            onClick={() => setFilter('all')}
+            className={`px-3 py-1.5 text-xs font-mono rounded-md transition-colors cursor-pointer ${
+              filter === 'all'
+                ? 'bg-white text-slate-950 font-semibold shadow-sm'
+                : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            All ({quizzes.length})
+          </button>
+          <button
+            onClick={() => setFilter('completed')}
+            className={`px-3 py-1.5 text-xs font-mono rounded-md transition-colors cursor-pointer ${
+              filter === 'completed'
+                ? 'bg-white text-slate-950 font-semibold shadow-sm'
+                : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            Completed ({completedList.length})
+          </button>
+          <button
+            onClick={() => setFilter('in-progress')}
+            className={`px-3 py-1.5 text-xs font-mono rounded-md transition-colors cursor-pointer ${
+              filter === 'in-progress'
+                ? 'bg-white text-slate-950 font-semibold shadow-sm'
+                : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            In Progress ({quizzes.length - completedList.length})
+          </button>
+        </div>
+
+        <div className="relative w-full sm:w-64">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-500" />
+          <input
+            type="text"
+            placeholder="Search topic or stack..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="w-full bg-[#12151e] border border-white/10 rounded-lg pl-8 pr-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-white/30 transition-colors font-mono"
+          />
+        </div>
       </div>
 
       {/* Quiz Grid */}
@@ -250,13 +272,19 @@ const QuizListPage = () => {
         <EmptyState
           icon={BookOpen}
           title={
-            filter === 'all'
+            searchTerm
+              ? 'No matching assessments found'
+              : filter === 'all'
               ? 'No quizzes taken yet'
               : filter === 'completed'
               ? 'No completed quizzes'
               : 'No in-progress quizzes'
           }
-          description="Test your skills across frontend, backend, databases, or system design with AI-curated timed questions."
+          description={
+            searchTerm
+              ? `No quizzes matched "${searchTerm}". Try another search term or reset filters.`
+              : 'Test your skills across frontend, backend, databases, or system design with AI-curated timed questions.'
+          }
           actionText="Create Assessment"
           onAction={handleOpenCreateModal}
         />
@@ -270,7 +298,7 @@ const QuizListPage = () => {
               <div
                 key={quiz._id}
                 onClick={() => navigate(`/dashboard/quizzes/${quiz._id}`)}
-                className="rounded-xl p-5 bg-[#12151e] border border-white/8 hover:border-white/20 flex flex-col justify-between transition-colors cursor-pointer"
+                className="rounded-xl p-5 bg-[#12151e] border border-white/8 hover:border-sky-500/30 flex flex-col justify-between transition-all duration-200 hover:-translate-y-1 shadow-sm hover:shadow-xl cursor-pointer"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-2.5">

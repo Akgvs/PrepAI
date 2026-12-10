@@ -79,25 +79,29 @@ const LandingPage = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-[#0c0e14] text-[#ededed] flex flex-col">
+    <div className="min-h-screen bg-[#0c0e14] text-[#ededed] flex flex-col relative overflow-hidden">
+      {/* Ambient Top Glow */}
+      <div className="absolute top-0 inset-x-0 h-[500px] bg-[radial-gradient(ellipse_80%_60%_at_50%_-20%,rgba(56,189,248,0.14),transparent_70%)] pointer-events-none" />
+
       <Navbar />
 
       {/* Hero Section */}
-      <section className="pt-12 pb-16 sm:pt-20 sm:pb-24 border-b border-white/8">
+      <section className="pt-12 pb-16 sm:pt-20 sm:pb-24 border-b border-white/8 relative z-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             {/* Left Column: Headline & Action */}
             <div className="lg:col-span-6 space-y-6">
-              <div className="inline-flex items-center gap-2">
-                <Badge variant="slate" size="sm" dot>
-                  Engineering Assessment Engine
-                </Badge>
-                <span className="text-xs font-mono text-slate-500">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#162030] border border-sky-500/25 shadow-sm">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+                <span className="text-xs font-mono text-sky-300 font-medium tracking-tight">
+                  AI-Native Engineering Assessment Engine
+                </span>
+                <span className="text-[10px] font-mono text-slate-500 border-l border-white/10 pl-2">
                   v2.4
                 </span>
               </div>
 
-              <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-white leading-[1.12]">
+              <h1 className="text-3xl sm:text-5xl lg:text-[3.25rem] font-bold tracking-tight text-white leading-[1.12]">
                 Technical interview simulations calibrated for software engineers
               </h1>
 
@@ -113,7 +117,7 @@ const LandingPage = () => {
                     size="lg"
                     icon={ArrowRight}
                     iconPosition="right"
-                    className="w-full sm:w-auto"
+                    className="w-full sm:w-auto shadow-lg shadow-sky-500/10 hover:shadow-sky-500/20"
                   >
                     {isSignedIn ? 'Open dashboard' : 'Start assessment'}
                   </Button>
@@ -123,7 +127,7 @@ const LandingPage = () => {
                     variant="secondary"
                     size="lg"
                     icon={Video}
-                    className="w-full sm:w-auto"
+                    className="w-full sm:w-auto hover:border-white/25"
                   >
                     Explore mock interviews
                   </Button>
@@ -132,24 +136,25 @@ const LandingPage = () => {
 
               {/* Technical Telemetry Badges */}
               <div className="pt-6 border-t border-white/8 grid grid-cols-3 gap-4 text-xs font-mono text-slate-400">
-                <div>
+                <div className="p-2.5 rounded-lg bg-[#12151e] border border-white/5">
                   <span className="block text-white font-semibold text-sm">4.8/5.0</span>
-                  <span className="text-[11px] text-slate-500">Average candidate rating</span>
+                  <span className="text-[11px] text-slate-500">Candidate rating</span>
                 </div>
-                <div>
+                <div className="p-2.5 rounded-lg bg-[#12151e] border border-white/5">
                   <span className="block text-white font-semibold text-sm">STAR</span>
                   <span className="text-[11px] text-slate-500">Rubric breakdown</span>
                 </div>
-                <div>
+                <div className="p-2.5 rounded-lg bg-[#12151e] border border-white/5">
                   <span className="block text-white font-semibold text-sm">&lt;50ms</span>
-                  <span className="text-[11px] text-slate-500">Local audio latency</span>
+                  <span className="text-[11px] text-slate-500">Audio latency</span>
                 </div>
               </div>
             </div>
 
             {/* Right Column: High-Craft Live Product Moment */}
             <div className="lg:col-span-6">
-              <div className="rounded-xl border border-white/10 bg-[#12151e] overflow-hidden shadow-2xl">
+              <div className="rounded-xl border border-white/10 bg-[#12151e] overflow-hidden shadow-2xl relative group">
+                <div className="absolute -inset-0.5 bg-gradient-to-r from-sky-500/20 to-purple-500/20 rounded-xl blur opacity-30 group-hover:opacity-50 transition duration-1000 -z-10" />
                 {/* Console Window Header */}
                 <div className="px-4 py-3 bg-[#161a24] border-b border-white/8 flex items-center justify-between">
                   <div className="flex items-center gap-2">
@@ -253,18 +258,18 @@ const LandingPage = () => {
             {services.map((svc, i) => (
               <div
                 key={i}
-                className="glass-panel-interactive rounded-xl p-5 flex flex-col justify-between"
+                className="glass-panel-interactive rounded-xl p-5 flex flex-col justify-between border-t-2 border-t-sky-500/40 hover:-translate-y-1 transition-all duration-200 shadow-md hover:shadow-xl"
               >
                 <div>
                   <div className="flex items-center justify-between mb-4">
-                    <div className="w-8 h-8 rounded-lg bg-[#181c28] border border-white/10 text-white flex items-center justify-center">
-                      <svc.icon className="h-4 w-4 text-sky-400" />
+                    <div className="w-9 h-9 rounded-lg bg-[#181c28] border border-white/10 text-white flex items-center justify-center">
+                      <svc.icon className="h-4.5 w-4.5 text-sky-400" />
                     </div>
-                    <span className="text-[11px] font-mono text-slate-400 px-2 py-0.5 rounded bg-white/5 border border-white/8">
+                    <span className="text-[11px] font-mono text-sky-300 px-2.5 py-0.5 rounded-full bg-sky-500/10 border border-sky-500/20">
                       {svc.tag}
                     </span>
                   </div>
-                  <h3 className="text-sm font-semibold text-white mb-1.5">
+                  <h3 className="text-sm font-semibold text-white mb-2">
                     {svc.title}
                   </h3>
                   <p className="text-xs text-slate-400 leading-relaxed mb-6">
@@ -274,10 +279,10 @@ const LandingPage = () => {
 
                 <Link
                   to={isSignedIn ? svc.link : '/sign-up'}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-300 hover:text-white transition-colors"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-200 hover:text-white transition-colors pt-3 border-t border-white/5"
                 >
                   <span>Launch module</span>
-                  <ArrowRight className="h-3 w-3" />
+                  <ArrowRight className="h-3 w-3 text-sky-400" />
                 </Link>
               </div>
             ))}

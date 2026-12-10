@@ -20,6 +20,7 @@ const variants = {
 };
 
 const sizes = {
+  xs: 'px-2 py-1 text-[11px] font-medium rounded-md gap-1',
   sm: 'px-2.5 py-1.5 text-xs font-medium rounded-lg gap-1.5',
   md: 'px-3.5 py-2 text-xs font-medium rounded-lg gap-2',
   lg: 'px-4.5 py-2.5 text-sm font-semibold rounded-lg gap-2',
@@ -46,7 +47,7 @@ const Button = forwardRef(
         ref={ref}
         type={type}
         disabled={disabled || loading}
-        className={`inline-flex items-center justify-center cursor-pointer select-none disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none ${variants[variant] || variants.primary} ${sizes[size] || sizes.md} ${className}`}
+        className={`inline-flex items-center justify-center cursor-pointer select-none disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0c0e14] ${variants[variant] || variants.primary} ${sizes[size] || sizes.md} ${className}`}
         {...props}
       >
         {loading ? (

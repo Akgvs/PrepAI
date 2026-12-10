@@ -274,7 +274,7 @@ const ResumeListPage = () => {
             {resumes.map((item) => (
               <div
                 key={item._id}
-                className="rounded-xl p-5 bg-[#12151e] border border-white/8 hover:border-white/20 flex flex-col justify-between transition-colors"
+                className="rounded-xl p-5 bg-[#12151e] border border-white/8 hover:border-sky-500/30 flex flex-col justify-between hover:-translate-y-1 transition-all duration-200 shadow-sm hover:shadow-xl"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2 mb-2.5">

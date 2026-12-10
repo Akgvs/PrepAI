@@ -3,7 +3,8 @@ import { incrementQuota } from '../services/usage.service.js';
 import {
   scoreResumeATS,
   rewriteBulletSTAR,
-} from '../services/gemini/geminiResume.service.js';
+  improveEntryDescription,
+} from '../services/ai/resumeAi.service.js';
 import ApiError from '../utils/ApiError.js';
 import ApiResponse from '../utils/ApiResponse.js';
 
@@ -89,6 +90,7 @@ export const updateResume = async (req, res, next) => {
       'skills',
       'projects',
       'certifications',
+      'content',
     ];
 
     const updates = {};
@@ -227,6 +229,24 @@ export const rewriteBullet = async (req, res, next) => {
           bulletIndex,
         },
         'Bullet rewritten with STAR method'
+      )
+    );
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * POST /api/resumes/improve-description — Improve an entry description with AI
+ */
+export const improveDescription = async (req, res, next) => {
+  try {
+    const { current, type } = req.body;
+    const result = await improveEntryDescription({ current, type });
+    res.json(
+      ApiResponse.success(
+        { improved: result.improved },
+        'Description improved successfully'
       )
     );
   } catch (error) {
