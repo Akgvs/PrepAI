@@ -27,5 +27,10 @@ npm-debug.log*
 # Coverage
 coverage/
 
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
 # Unslop
 unslop/
